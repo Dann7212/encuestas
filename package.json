@@ -1,0 +1,17 @@
+{
+  "name": "encuestas-politicas-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "docker-compose up -d",
+    "dev:build": "docker-compose up --build -d",
+    "stop": "docker-compose down",
+    "install:all": "npm install -ws"
+  },
+  "devDependencies": {
+    "prettier": "^3.0.0"
+  }
+}

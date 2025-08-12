@@ -1,0 +1,53 @@
+
+version: '3.8'
+
+services:
+  db:
+    image: postgres:14-alpine
+    container_name: encuestas_db
+    restart: always
+    environment:
+      - POSTGRES_USER=admin
+      - POSTGRES_PASSWORD=supersecret
+      - POSTGRES_DB=encuestas_db
+    ports:
+      - '6002:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  backend:
+    build:
+      context: ./apps/backend
+      dockerfile: Dockerfile
+    container_name: encuestas_backend
+    restart: always
+    ports:
+      - "6001:3001"
+    depends_on:
+      - db
+    environment:
+      - DATABASE_URL=postgresql://admin:supersecret@db:5432/encuestas_db
+
+  frontend:
+    build:
+      context: ./apps/frontend
+      dockerfile: Dockerfile
+    container_name: encuestas_frontend
+    restart: always
+    ports:
+      - "6000:3000"
+
+  nginx:
+    image: nginx:stable-alpine
+    container_name: encuestas_nginx
+    restart: always
+    ports:
+      - "6868:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - frontend
+      - backend
+
+volumes:
+  postgres_data:
