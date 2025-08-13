@@ -22,4 +22,26 @@ describe('AppController (e2e)', () => {
       .expect(200)
       .expect('Hello World!');
   });
+
+  it('/candidates (GET)', async () => {
+    const res = await request(app.getHttpServer()).get('/candidates').expect(200);
+    expect(Array.isArray(res.body)).toBe(true);
+    expect(res.body.length).toBeGreaterThan(0);
+  });
+
+  it('/vote (POST)', async () => {
+    const fingerprint = 'test-device';
+    await request(app.getHttpServer())
+      .post('/vote')
+      .send({ candidateId: 1, fingerprint })
+      .expect(201);
+
+    await request(app.getHttpServer())
+      .post('/vote')
+      .send({ candidateId: 1, fingerprint })
+      .expect(201)
+      .expect(({ body }) => {
+        expect(body.success).toBe(false);
+      });
+  });
 });
